@@ -15,6 +15,7 @@
     rarity: [
       { min: 85, code: 'SSR', name: '传说' },
       { min: 70, code: 'SR', name: '史诗' },
+      { min: 62, code: 'S', name: '精良' },
       { min: 55, code: 'R', name: '稀有' },
       { min: -Infinity, code: 'N', name: '普通' },
     ],
@@ -448,14 +449,56 @@
   }
 
   function highlightHTML(p) {
-    if (!p.best_diag) return section('sec-hl', '高光时刻 · 业务诊断', '<div class="panel"><p class="empty">暂无业务诊断记录</p></div>');
-    return section('sec-hl', '高光时刻 · 业务诊断', `
+    const quotes = p.best_quotes || [];
+    const layers = p.best_layers || [];
+    const fills = p.best_fills || [];
+    const diag = p.best_diag || '';
+    if (!quotes.length && !diag) return section('sec-hl', '高光时刻 · 最佳一场', '<div class="panel"><p class="empty">暂无最佳场次记录</p></div>');
+
+    const full = layers.length === LAYERS.length;
+    const chips = [
+      p.best_tone ? `<span class="hl-chip">${esc(p.best_tone)}</span>` : '',
+      layers.length ? `<span class="hl-chip ${full ? 'full' : ''}">追问覆盖 ${layers.length}/${LAYERS.length}${full ? ' · 六层全满' : ''}</span>` : '',
+    ].join('');
+
+    const body = quotes.length
+      ? `<div class="hl-quotes">
+          <div class="hl-sub"><svg class="ico"><use href="#i-eye"/></svg>六层追问 · 一层一层问到底</div>
+          ${quotes.map((q, i) => `
+          <div class="hl-q reveal" style="--d:${i * 80}ms">
+            <span class="hl-layer">${esc(CONFIG.layerNames[q.layer] || q.layer)}</span>
+            <p>${esc(q.q)}</p>
+          </div>`).join('')}</div>`
+      : '';
+
+    const fillBlock = fills.length
+      ? `<div class="hl-fills">
+          <div class="hl-sub"><svg class="ico"><use href="#i-star"/></svg>STAR 补齐 · 把缺口问回来</div>
+          <div class="fill-list">${fills.map((f, i) => `
+            <div class="fill reveal" style="--d:${i * 90}ms">
+              <div class="fill-row gap"><span class="fill-tag">候选人缺口</span><p>${esc(f.gap)}</p></div>
+              <div class="fill-row ask"><span class="fill-tag">面试官补问</span><p>${esc(f.ask)}</p></div>
+            </div>`).join('')}</div>
+        </div>`
+      : '';
+
+    const note = diag
+      ? `<details class="hl-note">
+          <summary><svg class="ico"><use href="#i-message"/></svg>质检员评语</summary>
+          <p class="hl-text">${esc(diag)}</p>
+        </details>`
+      : '';
+
+    return section('sec-hl', '高光时刻 · 最佳一场', `
       <div class="panel hl reveal">
         <div class="hl-head">
           <span class="hl-date"><svg class="ico"><use href="#i-calendar"/></svg>${esc(p.best_date)}</span>
+          ${chips ? `<div class="hl-chips">${chips}</div>` : ''}
           <span class="hl-score">${p.max == null ? '—' : fmt(p.max)}<small>分</small></span>
         </div>
-        <p class="hl-text">${esc(p.best_diag)}</p>
+        ${body}
+        ${fillBlock}
+        ${note}
       </div>`);
   }
 

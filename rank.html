@@ -74,7 +74,7 @@
     <nav class="rk-tabs" id="rkTabs" role="tablist" aria-label="榜单维度"></nav>
 
     <p class="rk-note">
-      <b>加权得分</b> =（个人均分 × 场次 + 全局均分 × 5）÷（场次 + 5）。场次越少，得分越向全局均分靠拢，避免只面一两场的高分挤进前排。
+      <b>加权得分</b> =（个人均分 × 场次 + 全局均分 × 20）÷（场次 + 20）。场次越少，得分越向全局均分靠拢，避免只面几场的高分挤进前排；场次不足 5 场不参与排行。
     </p>
 
     <div class="rk-search">
@@ -99,7 +99,7 @@
     const people = DATA ? DATA.interviewers : [];
     const team = DATA ? DATA.team : { total: 0, dims: [] };
     const META = DATA ? DATA.meta : null;
-    const K = 5;
+    const K = 20;
 
     const BOARDS = [
       { key: 'total', name: '综合', base: team.total, pick: (p) => p.avg },

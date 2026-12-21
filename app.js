@@ -505,11 +505,14 @@
   function tagsHTML(p) {
     if (!p.tags.length) return section('sec-tags', '问题设计画像 · 原话与优化', '<div class="panel"><p class="empty">全年记录中未出现频率超过 30% 的低质量问题类型</p></div>');
     const rows = p.tags.map((t, i) => {
-      const ex = (t.examples || []).map((e) => `
-        <div class="tg-ex">
-          <div class="qa-row q"><span class="qa-tag">原问法</span><p>${esc(e.q)}</p></div>
-          <div class="qa-row a"><span class="qa-tag">优化后</span><p>${esc(e.best)}</p></div>
-        </div>`).join('');
+      const ex = (t.examples || []).map((e) => {
+        const line = (cls, tag, text) => (text ? `<div class="qa-row ${cls}"><span class="qa-tag">${tag}</span><p>${esc(text)}</p></div>` : '');
+        return `<div class="tg-ex">
+          ${line('q', '原问法', e.q)}
+          ${line('i', '问题分析', e.issue)}
+          ${line('a', '优化后', e.best)}
+        </div>`;
+      }).join('');
       return `
         <article class="tg-item reveal" style="--d:${Math.min(i, 5) * 80}ms">
           <div class="tg">
@@ -653,9 +656,9 @@
       trendHTML(p, st),
       highlightHTML(p),
       tagsHTML(p),
-      suggestionsHTML(p),
       funHTML(p, st),
       keywordsHTML(p),
+      suggestionsHTML(p),
       footerHTML(),
     ].join('');
 

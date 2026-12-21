@@ -916,6 +916,7 @@ em { font-style: normal; }
 .qa-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .qa-tag { margin-top: 3px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
 .qa-row.q .qa-tag { background: rgba(238, 99, 82, 0.12); color: var(--coral-ink); }
+.qa-row.i .qa-tag { background: rgba(242, 163, 58, 0.16); color: var(--amber-ink); }
 .qa-row.a .qa-tag { background: rgba(63, 181, 149, 0.15); color: var(--mint-ink); }
 .qa-row p { font-size: 14px; line-height: 1.85; color: var(--body); }
 .qa-row.a p { color: var(--text); }

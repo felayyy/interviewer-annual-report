@@ -503,31 +503,28 @@
   }
 
   function tagsHTML(p) {
-    if (!p.tags.length) return section('sec-tags', '问题设计画像', '<div class="panel"><p class="empty">记录中未识别到明显的低质量问题标签</p></div>');
-    const rows = p.tags.map((t) => {
-      const pct = Math.round((t.n / p.count) * 100);
+    if (!p.tags.length) return section('sec-tags', '问题设计画像 · 原话与优化', '<div class="panel"><p class="empty">全年记录中未出现频率超过 30% 的低质量问题类型</p></div>');
+    const rows = p.tags.map((t, i) => {
+      const ex = (t.examples || []).map((e) => `
+        <div class="tg-ex">
+          <div class="qa-row q"><span class="qa-tag">原问法</span><p>${esc(e.q)}</p></div>
+          <div class="qa-row a"><span class="qa-tag">优化后</span><p>${esc(e.best)}</p></div>
+        </div>`).join('');
       return `
-        <div class="tg">
-          <span class="tg-name">${esc(t.tag)}</span>
-          <div class="tg-track"><i style="--w:${clamp(pct, 0, 100)}%"></i></div>
-          <span class="tg-val">${t.n}<small>场 · ${pct}%</small></span>
-        </div>`;
+        <article class="tg-item reveal" style="--d:${Math.min(i, 5) * 80}ms">
+          <div class="tg">
+            <span class="tg-name">${esc(t.tag)}</span>
+            <div class="tg-track"><i style="--w:${clamp(t.pct, 0, 100)}%"></i></div>
+            <span class="tg-val">${t.n}<small>场 · ${t.pct}%</small></span>
+          </div>
+          ${ex ? `<div class="tg-exs">${ex}</div>` : ''}
+        </article>`;
     }).join('');
-    return section('sec-tags', '问题设计画像', `
+    return section('sec-tags', '问题设计画像 · 原话与优化', `
       <div class="panel reveal">
-        <p class="hint">按出现该类低质量问题的场次统计，共 ${p.count} 场</p>
+        <p class="hint">只展示出现频率超过 30% 的低质量问题类型，按出现该类问题的场次统计，共 ${p.count} 场</p>
         <div class="tg-rows">${rows}</div>
       </div>`);
-  }
-
-  function samplesHTML(p) {
-    if (!p.samples.length) return section('sec-qa', '典型提问 · 原话与优化', '<div class="panel"><p class="empty">记录中未提取到可展示的问题原话</p></div>');
-    const items = p.samples.map((s, i) => `
-      <article class="qa panel reveal" style="--d:${i * 90}ms">
-        <div class="qa-row q"><span class="qa-tag">原问法</span><p>${esc(s.q)}</p></div>
-        <div class="qa-row a"><span class="qa-tag">优化后</span><p>${esc(s.best)}</p></div>
-      </article>`).join('');
-    return section('sec-qa', '典型提问 · 原话与优化', `<div class="qa-list">${items}</div>`);
   }
 
   function suggestionsHTML(p) {
@@ -656,7 +653,6 @@
       trendHTML(p, st),
       highlightHTML(p),
       tagsHTML(p),
-      samplesHTML(p),
       suggestionsHTML(p),
       funHTML(p, st),
       keywordsHTML(p),

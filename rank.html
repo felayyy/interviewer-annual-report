@@ -32,9 +32,11 @@
     .rk-count { padding-right: 14px; color: var(--faint); font-size: 12px; white-space: nowrap; }
 
     .rk-list { display: grid; gap: 8px; }
-    .rk-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 4px 12px rgba(120, 96, 70, 0.05); color: inherit; text-decoration: none; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+    .rk-row { display: grid; grid-template-columns: 46px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 4px 12px rgba(120, 96, 70, 0.05); color: inherit; text-decoration: none; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
     .rk-row:hover { transform: translateY(-1px); border-color: rgba(238, 99, 82, 0.4); box-shadow: 0 12px 26px rgba(238, 99, 82, 0.12); }
     .rk-row.me { border-color: rgba(238, 99, 82, 0.55); background: #fffaf7; }
+    .rk-face { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--cream); box-shadow: inset 0 0 0 1px var(--line-2); display: grid; place-items: center; color: var(--dim); font-size: 13px; font-weight: 700; }
+    .rk-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .rk-no { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--dim); text-align: center; }
     .rk-row.top .rk-no { color: var(--gold); }
     .rk-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
@@ -48,7 +50,8 @@
 
     @media (max-width: 720px) {
       .rk-wrap { padding: 28px 16px 56px; }
-      .rk-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; padding: 11px 13px; }
+      .rk-row { grid-template-columns: 38px 32px minmax(0, 1fr) auto; gap: 10px; padding: 11px 13px; }
+      .rk-face { width: 32px; height: 32px; font-size: 12px; }
       .rk-val { font-size: 17px; }
     }
   </style>
@@ -113,7 +116,7 @@
       .map((p) => {
         const v = b.pick(p);
         if (v == null) return null;
-        return { name: p.name, count: p.count, avg: p.avg, raw: v, score: (v * p.count + b.base * K) / (p.count + K) };
+        return { name: p.name, count: p.count, avg: p.avg, avatar: p.avatar || '', raw: v, score: (v * p.count + b.base * K) / (p.count + K) };
       })
       .filter(Boolean)
       .sort((a, c) => c.score - a.score)
@@ -142,6 +145,7 @@
         ? shown.map((r) => `
           <a class="rk-row${r.no <= 3 ? ' top' : ''}${kw && shown.length === 1 ? ' me' : ''}" href="index.html?name=${encodeURIComponent(r.name)}">
             <span class="rk-no">${r.no}</span>
+            <span class="rk-face">${r.avatar ? `<img src="${esc(r.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : esc(r.name.slice(-2))}</span>
             <span class="rk-name"><b>${esc(r.name)}</b><small>${r.count} 场 · 均分 ${fmt(r.avg)}</small></span>
             <span class="rk-val">${fmt(r.score)}<small>分</small></span>
           </a>`).join('')

@@ -113,6 +113,7 @@
     const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
 
     const rowsOf = (b) => people
+      .filter((p) => p.count >= 5)          // 场次太少不参与排行
       .map((p) => {
         const v = b.pick(p);
         if (v == null) return null;
